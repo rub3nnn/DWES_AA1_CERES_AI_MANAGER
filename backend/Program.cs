@@ -1,0 +1,42 @@
+using CeresAiManager.Errors;
+using Microsoft.AspNetCore.Mvc;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// --- Base de datos ---
+var connectionString = builder.Configuration.GetConnectionString("CeresDb")
+    ?? throw new InvalidOperationException("Falta la cadena de conexión 'CeresDb'.");
+builder.Services.AddNpgsqlDataSource(connectionString);
+
+// --- API ---
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Errores de validación con el título en castellano
+        var defaultFactory = options.InvalidModelStateResponseFactory;
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var result = (ObjectResult)defaultFactory(context);
+            if (result.Value is ProblemDetails problem)
+                problem.Title = "Los datos enviados no son válidos.";
+            return result;
+        };
+    });
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+// Documentación interactiva con Scalar en /scalar
+app.MapOpenApi();
+app.MapScalarApiReference();
+app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
+
+app.MapControllers();
+
+app.Run();

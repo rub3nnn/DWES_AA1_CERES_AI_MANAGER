@@ -1,0 +1,18 @@
+# Ceres AI Manager. Puertos en el anfitrión (usuario a29005):
+#   PostgreSQL   -> 5009
+services:
+  db:
+    image: postgres:17
+    container_name: ceres_db
+    environment:
+      POSTGRES_DB: ceres
+      POSTGRES_USER: ceres
+      POSTGRES_PASSWORD: ceres
+    ports:
+      - "5009:5432"
+    volumes:
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ceres_data:/var/lib/postgresql/data
+
+volumes:
+  ceres_data:

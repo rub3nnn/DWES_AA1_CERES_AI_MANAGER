@@ -1,4 +1,6 @@
 using CeresAiManager.Errors;
+using CeresAiManager.Repositories;
+using CeresAiManager.Services;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 
@@ -8,6 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("CeresDb")
     ?? throw new InvalidOperationException("Falta la cadena de conexión 'CeresDb'.");
 builder.Services.AddNpgsqlDataSource(connectionString);
+
+// --- Repositorios y servicios ---
+builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+
+builder.Services.AddScoped<IPlanService, PlanService>();
 
 // --- API ---
 builder.Services.AddControllers()

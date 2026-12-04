@@ -9,7 +9,7 @@ namespace CeresAiManager.Controllers;
 [Route("api/plans")]
 [Tags("Planes")]
 [Produces("application/json")]
-public class PlansController(IPlanService plans) : ControllerBase
+public class PlansController(IPlanService plans, IUserService users) : ControllerBase
 {
     /// <summary>Listar planes</summary>
     /// <remarks>Filtros: name, isActive, minDailyLimit. Ordenable por: name, dailyLimit, price, createdAt.</remarks>
@@ -30,6 +30,18 @@ public class PlansController(IPlanService plans) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Plan>> GetById(int id)
         => Ok(await plans.GetByIdAsync(id));
+
+    /// <summary>Listar usuarios de un plan</summary>
+    /// <remarks>Admite los mismos filtros y ordenación que el listado de usuarios.</remarks>
+    /// <param name="id">Id del plan.</param>
+    /// <param name="filter">Filtros del listado.</param>
+    /// <response code="200">Usuarios del plan.</response>
+    /// <response code="404">No existe el plan.</response>
+    [HttpGet("{id:int}/users")]
+    [ProducesResponseType<List<User>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<User>>> GetUsers(int id, [FromQuery] UserFilter filter)
+        => Ok(await users.GetByPlanAsync(id, filter));
 
     /// <summary>Crear un plan</summary>
     /// <response code="201">Plan creado.</response>

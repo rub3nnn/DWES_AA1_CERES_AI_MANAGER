@@ -13,9 +13,11 @@ builder.Services.AddNpgsqlDataSource(connectionString);
 
 // --- Repositorios y servicios ---
 builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAiModelRepository, AiModelRepository>();
 
 builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAiModelService, AiModelService>();
 
 // --- API ---

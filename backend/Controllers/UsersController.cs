@@ -9,7 +9,10 @@ namespace CeresAiManager.Controllers;
 [Route("api/users")]
 [Tags("Usuarios")]
 [Produces("application/json")]
-public class UsersController(IUserService users, IApiKeyService apiKeys) : ControllerBase
+public class UsersController(
+    IUserService users,
+    IApiKeyService apiKeys,
+    IUsageService usage) : ControllerBase
 {
     /// <summary>Listar usuarios</summary>
     /// <remarks>Filtros: search (nombre o email), planId, isActive. Ordenable por: name, email, plan, createdAt.</remarks>
@@ -106,4 +109,29 @@ public class UsersController(IUserService users, IApiKeyService apiKeys) : Contr
         var created = await apiKeys.CreateAsync(id, request);
         return CreatedAtAction(nameof(ApiKeysController.GetById), "ApiKeys", new { id = created.Id }, created);
     }
+
+    /// <summary>Listar consumos de un usuario</summary>
+    /// <remarks>Filtros: aiModelId, apiKeyId, from, to. Ordenable por: createdAt, cost, tokens, duration. Por defecto, los más recientes primero.</remarks>
+    /// <param name="id">Id del usuario.</param>
+    /// <param name="filter">Filtros del listado.</param>
+    /// <response code="200">Consumos del usuario.</response>
+    /// <response code="400">Filtros u ordenación no válidos.</response>
+    /// <response code="404">No existe el usuario.</response>
+    [HttpGet("{id:int}/usage")]
+    [ProducesResponseType<List<UsageRecord>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<UsageRecord>>> GetUsage(int id, [FromQuery] UsageFilter filter)
+        => Ok(await usage.GetByUserAsync(id, filter));
+
+    /// <summary>Consultar el uso de hoy de un usuario</summary>
+    /// <remarks>Tokens consumidos hoy frente al límite diario del plan. El contador se reinicia a las 00:00 UTC.</remarks>
+    /// <param name="id">Id del usuario.</param>
+    /// <response code="200">Uso de hoy.</response>
+    /// <response code="404">No existe el usuario.</response>
+    [HttpGet("{id:int}/usage/today")]
+    [ProducesResponseType<TodayUsageResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TodayUsageResponse>> GetTodayUsage(int id)
+        => Ok(await usage.GetTodayAsync(id));
 }

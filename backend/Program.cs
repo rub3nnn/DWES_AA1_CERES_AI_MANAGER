@@ -18,11 +18,13 @@ builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAiModelRepository, AiModelRepository>();
 builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+builder.Services.AddScoped<IUsageRepository, UsageRepository>();
 
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAiModelService, AiModelService>();
 builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
+builder.Services.AddScoped<IUsageService, UsageService>();
 
 // --- API ---
 builder.Services.AddControllers()

@@ -9,7 +9,7 @@ namespace CeresAiManager.Controllers;
 [Route("api/models")]
 [Tags("Modelos de IA")]
 [Produces("application/json")]
-public class AiModelsController(IAiModelService models) : ControllerBase
+public class AiModelsController(IAiModelService models, IUsageService usage) : ControllerBase
 {
     /// <summary>Listar modelos</summary>
     /// <remarks>Filtros: provider, isActive, maxOutputPrice. Ordenable por: identifier, provider, inputPrice, outputPrice, createdAt.</remarks>
@@ -30,6 +30,20 @@ public class AiModelsController(IAiModelService models) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AiModel>> GetById(int id)
         => Ok(await models.GetByIdAsync(id));
+
+    /// <summary>Listar consumos de un modelo</summary>
+    /// <remarks>Filtros: apiKeyId, from, to. Ordenable por: createdAt, cost, tokens, duration.</remarks>
+    /// <param name="id">Id del modelo.</param>
+    /// <param name="filter">Filtros del listado.</param>
+    /// <response code="200">Consumos registrados con este modelo.</response>
+    /// <response code="400">Filtros u ordenación no válidos.</response>
+    /// <response code="404">No existe el modelo.</response>
+    [HttpGet("{id:int}/usage")]
+    [ProducesResponseType<List<UsageRecord>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<UsageRecord>>> GetUsage(int id, [FromQuery] UsageFilter filter)
+        => Ok(await usage.GetByModelAsync(id, filter));
 
     /// <summary>Crear un modelo</summary>
     /// <response code="201">Modelo creado.</response>

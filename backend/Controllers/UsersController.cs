@@ -9,7 +9,7 @@ namespace CeresAiManager.Controllers;
 [Route("api/users")]
 [Tags("Usuarios")]
 [Produces("application/json")]
-public class UsersController(IUserService users) : ControllerBase
+public class UsersController(IUserService users, IApiKeyService apiKeys) : ControllerBase
 {
     /// <summary>Listar usuarios</summary>
     /// <remarks>Filtros: search (nombre o email), planId, isActive. Ordenable por: name, email, plan, createdAt.</remarks>
@@ -76,5 +76,34 @@ public class UsersController(IUserService users) : ControllerBase
     {
         await users.DeleteAsync(id);
         return NoContent();
+    }
+
+    /// <summary>Listar claves de un usuario</summary>
+    /// <remarks>Nunca devuelve la clave en claro, solo una pista con sus últimos caracteres.</remarks>
+    /// <param name="id">Id del usuario.</param>
+    /// <param name="isActive">true = solo activas, false = solo revocadas.</param>
+    /// <response code="200">Claves del usuario.</response>
+    /// <response code="404">No existe el usuario.</response>
+    [HttpGet("{id:int}/keys")]
+    [ProducesResponseType<List<ApiKeyResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<ApiKeyResponse>>> GetKeys(int id, [FromQuery] bool? isActive)
+        => Ok(await apiKeys.GetByUserAsync(id, isActive));
+
+    /// <summary>Crear una clave para un usuario</summary>
+    /// <remarks>La clave en claro (sk-ceres-…) solo aparece en esta respuesta: después solo se guarda su hash.</remarks>
+    /// <param name="id">Id del usuario.</param>
+    /// <param name="request">Nombre y expiración opcional.</param>
+    /// <response code="201">Clave creada, con la clave en claro.</response>
+    /// <response code="400">Datos no válidos o fecha de expiración pasada.</response>
+    /// <response code="404">No existe el usuario.</response>
+    [HttpPost("{id:int}/keys")]
+    [ProducesResponseType<CreatedApiKeyResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CreatedApiKeyResponse>> CreateKey(int id, ApiKeyRequest request)
+    {
+        var created = await apiKeys.CreateAsync(id, request);
+        return CreatedAtAction(nameof(ApiKeysController.GetById), "ApiKeys", new { id = created.Id }, created);
     }
 }

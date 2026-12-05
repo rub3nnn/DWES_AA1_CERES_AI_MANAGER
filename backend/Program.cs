@@ -12,13 +12,17 @@ var connectionString = builder.Configuration.GetConnectionString("CeresDb")
 builder.Services.AddNpgsqlDataSource(connectionString);
 
 // --- Repositorios y servicios ---
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAiModelRepository, AiModelRepository>();
+builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
 
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAiModelService, AiModelService>();
+builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
 
 // --- API ---
 builder.Services.AddControllers()

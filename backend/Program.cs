@@ -21,12 +21,14 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAiModelRepository, AiModelRepository>();
 builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
 builder.Services.AddScoped<IUsageRepository, UsageRepository>();
+builder.Services.AddScoped<IStatsRepository, StatsRepository>();
 
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAiModelService, AiModelService>();
 builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
 builder.Services.AddScoped<IUsageService, UsageService>();
+builder.Services.AddScoped<IStatsService, StatsService>();
 builder.Services.AddScoped<IGatewayService, GatewayService>();
 
 // --- Proveedor de IA: Anthropic, con la clave del servidor ---

@@ -1,4 +1,6 @@
+using Anthropic;
 using CeresAiManager.Errors;
+using CeresAiManager.Gateway;
 using CeresAiManager.Repositories;
 using CeresAiManager.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +27,13 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAiModelService, AiModelService>();
 builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
 builder.Services.AddScoped<IUsageService, UsageService>();
+
+// --- Proveedor de IA: Anthropic, con la clave del servidor ---
+var anthropicApiKey = builder.Configuration["ANTHROPIC_API_KEY"];
+if (string.IsNullOrWhiteSpace(anthropicApiKey))
+    throw new InvalidOperationException("Falta la variable ANTHROPIC_API_KEY (ponla en backend/.env).");
+builder.Services.AddSingleton(new AnthropicClient { ApiKey = anthropicApiKey });
+builder.Services.AddScoped<IAiProvider, AnthropicProvider>();
 
 // --- API ---
 builder.Services.AddControllers()

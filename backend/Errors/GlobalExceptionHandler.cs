@@ -36,6 +36,13 @@ public class GlobalExceptionHandler(IProblemDetailsService problemDetails, ILogg
 
         var problem = new ProblemDetails { Status = status, Title = title, Detail = detail };
 
+        if (ex is DailyLimitExceededException limit)
+        {
+            var seconds = (int)Math.Ceiling((limit.ResetsAtUtc - DateTime.UtcNow).TotalSeconds);
+            http.Response.Headers.RetryAfter = Math.Max(1, seconds).ToString();
+            problem.Extensions["resetsAtUtc"] = limit.ResetsAtUtc;
+        }
+
         http.Response.StatusCode = status;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {

@@ -4,6 +4,7 @@ using CeresAiManager.Gateway;
 using CeresAiManager.Repositories;
 using CeresAiManager.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,7 +53,26 @@ builder.Services.AddControllers()
             return result;
         };
     });
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+{
+    document.Info.Title = "Ceres AI Manager";
+    document.Info.Version = "v1";
+    document.Info.Description =
+        "Pasarela de IA compatible con la Messages API de Anthropic. Gestiona planes, usuarios, " +
+        "claves de API y modelos, aplica un límite diario de tokens por usuario y registra cada consumo.";
+
+    // Orden y descripción de los grupos en la documentación
+    document.Tags = new HashSet<OpenApiTag>
+    {
+        new() { Name = "Pasarela IA", Description = "Endpoint compatible con Anthropic que usan los clientes con su clave sk-ceres-…" },
+        new() { Name = "Usuarios", Description = "Usuarios, sus claves de API y su consumo." },
+        new() { Name = "Claves de API", Description = "Consulta, revocación y borrado de claves concretas." },
+        new() { Name = "Planes", Description = "Planes con su límite diario de tokens." },
+        new() { Name = "Modelos de IA", Description = "Modelos disponibles en la pasarela y su precio." },
+        new() { Name = "Estadísticas", Description = "Totales de uso agregados." },
+    };
+    return Task.CompletedTask;
+}));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -63,7 +83,7 @@ app.UseStatusCodePages();
 
 // Documentación interactiva con Scalar en /scalar
 app.MapOpenApi();
-app.MapScalarApiReference();
+app.MapScalarApiReference(options => options.WithTitle("Ceres AI Manager - Pasarela de IA"));
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
 app.MapControllers();

@@ -27,6 +27,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAiModelService, AiModelService>();
 builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
 builder.Services.AddScoped<IUsageService, UsageService>();
+builder.Services.AddScoped<IGatewayService, GatewayService>();
 
 // --- Proveedor de IA: Anthropic, con la clave del servidor ---
 var anthropicApiKey = builder.Configuration["ANTHROPIC_API_KEY"];

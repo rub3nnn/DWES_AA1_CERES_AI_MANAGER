@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
 import { Empty } from './components/ui'
+import { ModelDetailPage } from './pages/ModelDetailPage'
+import { ModelsPage } from './pages/ModelsPage'
 import { PlanDetailPage } from './pages/PlanDetailPage'
 import { PlansPage } from './pages/PlansPage'
 
@@ -13,6 +15,8 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="plans" element={<PlansPage />} />
             <Route path="plans/:id" element={<PlanDetailPage />} />
+            <Route path="models" element={<ModelsPage />} />
+            <Route path="models/:id" element={<ModelDetailPage />} />
             <Route path="*" element={<Empty>Página no encontrada.</Empty>} />
           </Route>
         </Routes>

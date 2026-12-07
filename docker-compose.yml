@@ -1,4 +1,5 @@
 # Ceres AI Manager. Puertos en el anfitrión (usuario a29005):
+#   API          -> 9005
 #   PostgreSQL   -> 5009
 services:
   db:
@@ -13,6 +14,26 @@ services:
     volumes:
       - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ceres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ceres -d ceres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: ceres-api:latest
+    build: ./backend
+    container_name: ceres_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__CeresDb: "Host=db;Port=5432;Database=ceres;Username=ceres;Password=ceres"
+    env_file:
+      - ./backend/.env
+    ports:
+      - "9005:8080"
+    restart: unless-stopped
 
 volumes:
   ceres_data:

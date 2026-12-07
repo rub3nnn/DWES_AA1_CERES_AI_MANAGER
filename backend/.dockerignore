@@ -1,0 +1,12 @@
+# Resultados de compilación: se generan dentro de la imagen
+bin/
+obj/
+
+# Secretos: la clave de Anthropic se pasa al arrancar, nunca dentro de la imagen
+.env
+
+# Ficheros que la API no necesita
+db/
+*.http
+Dockerfile
+.dockerignore

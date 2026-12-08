@@ -21,8 +21,8 @@ services:
       retries: 10
 
   api:
-    image: ceres-api:latest
-    build: ./backend
+    # Imagen publicada en Docker Hub (se construye con backend/Dockerfile)
+    image: rub3nnn/ceres-api:1.0.0
     container_name: ceres_api
     depends_on:
       db:

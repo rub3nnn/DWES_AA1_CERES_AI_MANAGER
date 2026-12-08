@@ -1,0 +1,51 @@
+# Ceres AI Manager. Puertos en el anfitrión (usuario a29005):
+#   API          -> 9005
+#   PostgreSQL   -> 5009
+#   Panel web    -> 9006
+services:
+  db:
+    image: postgres:17
+    container_name: ceres_db
+    environment:
+      POSTGRES_DB: ceres
+      POSTGRES_USER: ceres
+      POSTGRES_PASSWORD: ceres
+    ports:
+      - "5009:5432"
+    volumes:
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ceres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ceres -d ceres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    # Imagen publicada en Docker Hub (se construye con backend/Dockerfile)
+    image: rub3nnn/ceres-api:1.0.0
+    container_name: ceres_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__CeresDb: "Host=db;Port=5432;Database=ceres;Username=ceres;Password=ceres"
+    env_file:
+      - ./backend/.env
+    ports:
+      - "9005:8080"
+    restart: unless-stopped
+
+  web:
+    # Panel web: React compilado y servido con nginx, que reenvía /api y /v1 a la API
+    build: ./frontend
+    image: ceres-web:latest
+    container_name: ceres_web
+    depends_on:
+      - api
+    ports:
+      - "9006:80"
+    restart: unless-stopped
+
+volumes:
+  ceres_data:

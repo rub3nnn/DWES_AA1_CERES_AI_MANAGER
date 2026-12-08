@@ -1,0 +1,231 @@
+@host = http://localhost:5180
+# Claves de prueba sembradas en db/init.sql (solo desarrollo)
+@claveAna = sk-ceres-demo-ana-0000000000000001
+@claveLuis = sk-ceres-demo-luis-000000000000002
+@claveMarta = sk-ceres-demo-marta-00000000000003
+@clavePablo = sk-ceres-demo-pablo-00000000000004
+@claveRevocada = sk-ceres-demo-ana-revocada-0000005
+
+############################################################
+# PASARELA DE IA  (formato de la Messages API de Anthropic)
+############################################################
+
+### Mensaje con x-api-key -> 200
+POST {{host}}/v1/messages
+x-api-key: {{claveAna}}
+Content-Type: application/json
+
+{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 500,
+  "system": "Eres un asistente conciso.",
+  "messages": [ { "role": "user", "content": "Hola, ¿qué tal?" } ]
+}
+
+### Mensaje con Authorization: Bearer y bloques de texto -> 200
+POST {{host}}/v1/messages
+Authorization: Bearer {{claveLuis}}
+Content-Type: application/json
+
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 100,
+  "messages": [ { "role": "user", "content": [ { "type": "text", "text": "Hola" } ] } ]
+}
+
+### Sin clave -> 401
+POST {{host}}/v1/messages
+Content-Type: application/json
+
+{ "model": "claude-haiku-5-5", "max_tokens": 50, "messages": [ { "role": "user", "content": "Hola" } ] }
+
+### Clave revocada -> 403
+POST {{host}}/v1/messages
+x-api-key: {{claveRevocada}}
+Content-Type: application/json
+
+{ "model": "claude-haiku-5-5", "max_tokens": 50, "messages": [ { "role": "user", "content": "Hola" } ] }
+
+### Usuario desactivado -> 403
+POST {{host}}/v1/messages
+x-api-key: {{claveMarta}}
+Content-Type: application/json
+
+{ "model": "claude-haiku-5-5", "max_tokens": 50, "messages": [ { "role": "user", "content": "Hola" } ] }
+
+### Límite diario agotado -> 429 (con cabecera Retry-After)
+POST {{host}}/v1/messages
+x-api-key: {{clavePablo}}
+Content-Type: application/json
+
+{ "model": "claude-haiku-5-5", "max_tokens": 50, "messages": [ { "role": "user", "content": "Hola" } ] }
+
+### Modelo desactivado -> 400
+POST {{host}}/v1/messages
+x-api-key: {{claveAna}}
+Content-Type: application/json
+
+{ "model": "claude-fable-5-2", "max_tokens": 50, "messages": [ { "role": "user", "content": "Hola" } ] }
+
+### Validación de entrada -> 400
+POST {{host}}/v1/messages
+x-api-key: {{claveAna}}
+Content-Type: application/json
+
+{ "model": "", "max_tokens": 0, "messages": [ { "role": "robot", "content": "x" } ] }
+
+############################################################
+# PLANES
+############################################################
+
+### Listar (filtros: name, isActive, minDailyLimit; orden: name|dailyLimit|price|createdAt)
+GET {{host}}/api/plans?isActive=true&sortBy=price&order=desc
+
+### Obtener
+GET {{host}}/api/plans/2
+
+### Usuarios de un plan
+GET {{host}}/api/plans/1/users?sortBy=email
+
+### Crear
+POST {{host}}/api/plans
+Content-Type: application/json
+
+{ "name": "Estudiante", "dailyTokenLimit": 50000, "monthlyPrice": 4.99, "isActive": true }
+
+### Actualizar
+PUT {{host}}/api/plans/2
+Content-Type: application/json
+
+{ "name": "Básico", "dailyTokenLimit": 120000, "monthlyPrice": 9.99, "isActive": true }
+
+### Borrar plan con usuarios -> 409
+DELETE {{host}}/api/plans/1
+
+############################################################
+# USUARIOS
+############################################################
+
+### Listar (filtros: search, planId, isActive; orden: name|email|plan|createdAt)
+GET {{host}}/api/users?search=a&isActive=true&sortBy=email&order=asc
+
+### Ordenación no permitida -> 400
+GET {{host}}/api/users?sortBy=password
+
+### Obtener
+GET {{host}}/api/users/1
+
+### Crear
+POST {{host}}/api/users
+Content-Type: application/json
+
+{ "name": "Eva Sanz", "email": "eva@example.com", "isActive": true, "planId": 2 }
+
+### Email duplicado -> 409
+POST {{host}}/api/users
+Content-Type: application/json
+
+{ "name": "Ana Bis", "email": "ANA@example.com", "isActive": true, "planId": 2 }
+
+### Actualizar (cambia de plan)
+PUT {{host}}/api/users/2
+Content-Type: application/json
+
+{ "name": "Luis Pérez", "email": "luis@example.com", "isActive": true, "planId": 3 }
+
+### Borrar (borra también sus claves y consumos)
+DELETE {{host}}/api/users/3
+
+### Uso de hoy frente al límite
+GET {{host}}/api/users/1/usage/today
+
+### Consumos del usuario (filtros: aiModelId, apiKeyId, from, to; orden: createdAt|cost|tokens|duration)
+GET {{host}}/api/users/1/usage?from=2026-12-01&sortBy=cost&order=desc
+
+############################################################
+# CLAVES DE API
+############################################################
+
+### Claves del usuario (sin la clave en claro)
+GET {{host}}/api/users/1/keys?isActive=true
+
+### Generar clave (la clave completa solo aparece en esta respuesta)
+POST {{host}}/api/users/1/keys
+Content-Type: application/json
+
+{ "name": "Script de pruebas", "expiresAt": "2027-06-30T00:00:00Z" }
+
+### Obtener una clave
+GET {{host}}/api/keys/1
+
+### Revocar una clave
+PUT {{host}}/api/keys/1
+Content-Type: application/json
+
+{ "name": "Portátil", "isActive": false }
+
+### Reactivarla
+PUT {{host}}/api/keys/1
+Content-Type: application/json
+
+{ "name": "Portátil", "isActive": true }
+
+### Borrar una clave
+DELETE {{host}}/api/keys/5
+
+############################################################
+# MODELOS DE IA
+############################################################
+
+### Listar (filtros: provider, isActive, maxOutputPrice; orden: identifier|provider|inputPrice|outputPrice|createdAt)
+GET {{host}}/api/models?isActive=true&maxOutputPrice=15&sortBy=outputPrice
+
+### Obtener
+GET {{host}}/api/models/2
+
+### Consumos de un modelo
+GET {{host}}/api/models/2/usage
+
+### Crear
+POST {{host}}/api/models
+Content-Type: application/json
+
+{
+  "identifier": "claude-opus-5",
+  "displayName": "Claude Opus 5",
+  "provider": "Anthropic",
+  "inputPricePerMillion": 5,
+  "outputPricePerMillion": 25,
+  "contextWindow": 1000000,
+  "isActive": true
+}
+
+### Actualizar (activar Fable 5.2)
+PUT {{host}}/api/models/4
+Content-Type: application/json
+
+{
+  "identifier": "claude-fable-5-2",
+  "displayName": "Claude Fable 5.2",
+  "provider": "Anthropic",
+  "inputPricePerMillion": 8,
+  "outputPricePerMillion": 40,
+  "contextWindow": 1000000,
+  "isActive": true
+}
+
+### Borrar modelo con consumos -> 409
+DELETE {{host}}/api/models/2
+
+############################################################
+# ESTADÍSTICAS
+############################################################
+
+### Consumo agrupado por modelo
+GET {{host}}/api/stats/usage-by-model
+
+### Ranking de usuarios por tokens
+GET {{host}}/api/stats/top-users?limit=3
+
+### Totales por día
+GET {{host}}/api/stats/daily-usage?days=7

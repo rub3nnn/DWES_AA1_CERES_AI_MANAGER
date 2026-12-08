@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1] - 2026-12-08
+
+### Documentación
+
+- Evidencias de funcionamiento en la carpeta `evidencias/`.
+- Sección de decisiones técnicas y uso crítico de la IA en el README.
+
 ## [1.0.0] - 2026-12-08
 
 ### Añadido

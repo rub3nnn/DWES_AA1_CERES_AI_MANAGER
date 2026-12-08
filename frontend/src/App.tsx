@@ -6,6 +6,8 @@ import { ModelDetailPage } from './pages/ModelDetailPage'
 import { ModelsPage } from './pages/ModelsPage'
 import { PlanDetailPage } from './pages/PlanDetailPage'
 import { PlansPage } from './pages/PlansPage'
+import { UserDetailPage } from './pages/UserDetailPage'
+import { UsersPage } from './pages/UsersPage'
 
 export default function App() {
   return (
@@ -13,6 +15,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
+            <Route path="users" element={<UsersPage />} />
+            <Route path="users/:id" element={<UserDetailPage />} />
             <Route path="plans" element={<PlansPage />} />
             <Route path="plans/:id" element={<PlanDetailPage />} />
             <Route path="models" element={<ModelsPage />} />

@@ -147,3 +147,48 @@ Están sembradas en `backend/db/init.sql`. El Playground las ofrece en un desple
 | `sk-ceres-demo-marta-00000000000003` | Usuario inactivo → 403 |
 | `sk-ceres-demo-pablo-00000000000004` | Límite diario agotado → 429 |
 | `sk-ceres-demo-ana-revocada-0000005` | Clave revocada → 403 |
+
+## Decisiones técnicas y uso crítico de la IA
+
+He usado herramientas de IA durante el desarrollo, pero las decisiones de diseño las he tomado yo, después de comparar alternativas. Estas son las principales, con lo que descarté y por qué.
+
+### 1. Alcance mínimo de la pasarela
+
+La pasarela no admite streaming (`"stream": true` devuelve un 400 explícito), solo acepta contenido de texto y devuelve únicamente el texto de la respuesta, sin los bloques de razonamiento.
+
+- **Descartado:** streaming con SSE, imágenes y otros tipos de bloque, y reenviar la respuesta completa del proveedor.
+- **Por qué:** es lo básico necesario para que la pasarela funcione y sea compatible con los SDK de Anthropic. Lo demás añadía mucha complejidad (contar tokens a mitad de un stream, validar más tipos de bloque…) sin aportar nada a los requisitos de la actividad.
+
+### 2. PostgreSQL en lugar de SQL Server
+
+- **Descartado:** SQL Server, que el enunciado no exige.
+- **Por qué:**
+  - Su imagen de Docker es más ligera y arranca sin aceptar licencias ni configurar una contraseña compleja.
+  - Funciona igual en cualquier máquina, incluidos los equipos ARM.
+  - Crea el esquema y los datos de prueba él solo la primera vez que arranca, con `init.sql` montado en `docker-entrypoint-initdb.d`. Así basta con `docker compose up`, sin ejecutar scripts a mano.
+
+### 3. Filtrado y ordenación en la base de datos
+
+- **Descartado:** traer toda la tabla y filtrar u ordenar en memoria con LINQ.
+- **Por qué:** la base de datos devuelve solo las filas necesarias y puede usar los índices, en lugar de mandar la tabla entera por la red para quedarse con unas pocas.
+- **Cómo:**
+  - `SqlFilter` construye el `WHERE` con parámetros y solo añade la condición de los filtros que llegan.
+  - El `ORDER BY` no admite parámetros, así que `Sorting.Resolve` solo acepta campos de una lista blanca. Así no se concatena nada del usuario en el SQL y se evita la inyección SQL.
+
+### 4. Errores tratados en un único punto
+
+- **Descartado:** `try/catch` en cada acción de cada controlador.
+- **Por qué:** repetir el mismo código en todos los controladores es fácil de olvidar, y un `catch` que falta acaba en un 500. Además, cada error saldría con un formato distinto.
+- **Cómo:**
+  - Los servicios lanzan excepciones propias que ya saben su código HTTP: `NotFoundException` (404), `ConflictException` (409), `DailyLimitExceededException` (429), `AiProviderException` (502)…
+  - `GlobalExceptionHandler` las convierte todas en `ProblemDetails`, y los controladores quedan sin `try/catch`.
+  - Las violaciones de restricciones de PostgreSQL (único, clave foránea, check) se traducen a 409 o 400 como red de seguridad.
+
+### Limitaciones conocidas
+
+Son cosas que he detectado revisando el código y que he dejado fuera a conciencia por el alcance de la actividad:
+
+- **Condición de carrera en el límite diario.** El saldo se comprueba antes de llamar al proveedor y el consumo se registra después, así que dos peticiones simultáneas pueden superar el límite por poco. Se arreglaría reservando los tokens dentro de una transacción.
+- **Sin autenticación en `/api/*`.** La gestión de planes, usuarios y claves está pensada para un administrador en local. En producción haría falta un login de administrador.
+- **Sin paginación** en los listados.
+- **Sin tests automáticos** más allá de los tests de la colección de Postman.

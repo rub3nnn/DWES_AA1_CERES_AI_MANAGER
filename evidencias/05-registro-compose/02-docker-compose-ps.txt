@@ -1,0 +1,4 @@
+NAME        IMAGE                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+ceres_api   rub3nnn/ceres-api:1.0.0   "dotnet CeresAiManag…"   api       27 minutes ago   Up 27 minutes             0.0.0.0:9005->8080/tcp, [::]:9005->8080/tcp
+ceres_db    postgres:17               "docker-entrypoint.s…"   db        27 minutes ago   Up 27 minutes (healthy)   0.0.0.0:5009->5432/tcp, [::]:5009->5432/tcp
+ceres_web   ceres-web:latest          "/docker-entrypoint.…"   web       27 minutes ago   Up 27 minutes             0.0.0.0:9006->80/tcp, [::]:9006->80/tcp

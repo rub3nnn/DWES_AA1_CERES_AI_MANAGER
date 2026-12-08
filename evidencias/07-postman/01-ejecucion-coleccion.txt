@@ -1,0 +1,54 @@
+  OK  200 (esperado 200)  Planes / Listar planes (filtro + orden)
+  OK  200 (esperado 200)  Planes / Listar planes por nombre y límite mínimo
+  OK  200 (esperado 200)  Planes / Obtener plan
+  OK  404 (esperado 404)  Planes / Obtener plan inexistente -> 404
+  OK  200 (esperado 200)  Planes / Usuarios de un plan (recurso relacionado)
+  OK  201 (esperado 201)  Planes / Crear plan
+  OK  400 (esperado 400)  Planes / Crear plan con datos no válidos -> 400
+  OK  204 (esperado 204)  Planes / Actualizar plan creado
+  OK  204 (esperado 204)  Planes / Borrar plan creado
+  OK  409 (esperado 409)  Planes / Borrar plan con usuarios -> 409
+  OK  200 (esperado 200)  Usuarios / Listar usuarios (búsqueda + filtro + orden)
+  OK  200 (esperado 200)  Usuarios / Listar usuarios de un plan ordenados por nombre
+  OK  400 (esperado 400)  Usuarios / Ordenación no permitida -> 400
+  OK  200 (esperado 200)  Usuarios / Obtener usuario
+  OK  404 (esperado 404)  Usuarios / Obtener usuario inexistente -> 404
+  OK  201 (esperado 201)  Usuarios / Crear usuario
+  OK  409 (esperado 409)  Usuarios / Crear usuario con email duplicado -> 409
+  OK  400 (esperado 400)  Usuarios / Crear usuario con email no válido -> 400
+  OK  204 (esperado 204)  Usuarios / Actualizar usuario creado
+  OK  200 (esperado 200)  Usuarios / Claves del usuario
+  OK  200 (esperado 200)  Usuarios / Uso de hoy frente al límite
+  OK  200 (esperado 200)  Usuarios / Consumos del usuario (filtro + orden)
+  OK  204 (esperado 204)  Usuarios / Borrar usuario creado
+  OK  201 (esperado 201)  Claves de API / Generar clave para un usuario
+  OK  200 (esperado 200)  Claves de API / Obtener clave
+  OK  204 (esperado 204)  Claves de API / Revocar clave
+  OK  204 (esperado 204)  Claves de API / Reactivar clave
+  OK  400 (esperado 400)  Claves de API / Expiración en el pasado -> 400
+  OK  204 (esperado 204)  Claves de API / Borrar clave
+  OK  404 (esperado 404)  Claves de API / Obtener clave borrada -> 404
+  OK  200 (esperado 200)  Modelos de IA / Listar modelos (filtro + orden)
+  OK  200 (esperado 200)  Modelos de IA / Listar modelos por proveedor ordenados por precio de entrada
+  OK  200 (esperado 200)  Modelos de IA / Obtener modelo
+  OK  200 (esperado 200)  Modelos de IA / Consumos de un modelo (recurso relacionado)
+  OK  201 (esperado 201)  Modelos de IA / Crear modelo
+  OK  400 (esperado 400)  Modelos de IA / Crear modelo con identificador no válido -> 400
+  OK  204 (esperado 204)  Modelos de IA / Actualizar modelo creado
+  OK  204 (esperado 204)  Modelos de IA / Borrar modelo creado
+  OK  409 (esperado 409)  Modelos de IA / Borrar modelo con consumos -> 409
+  OK  200 (esperado 200)  Estadísticas / Consumo agrupado por modelo
+  OK  200 (esperado 200)  Estadísticas / Consumo por modelo en un rango de fechas
+  OK  200 (esperado 200)  Estadísticas / Ranking de usuarios por tokens
+  OK  400 (esperado 400)  Estadísticas / Ranking con límite no válido -> 400
+  OK  200 (esperado 200)  Estadísticas / Totales por día
+  OK  200 (esperado 200)  Pasarela IA / Mensaje con x-api-key -> 200
+  OK  200 (esperado 200)  Pasarela IA / Mensaje con Authorization: Bearer -> 200
+  OK  401 (esperado 401)  Pasarela IA / Sin clave -> 401
+  OK  403 (esperado 403)  Pasarela IA / Clave revocada -> 403
+  OK  403 (esperado 403)  Pasarela IA / Usuario desactivado -> 403
+  OK  429 (esperado 429)  Pasarela IA / Límite diario agotado -> 429
+  OK  400 (esperado 400)  Pasarela IA / Modelo desactivado -> 400
+  OK  400 (esperado 400)  Pasarela IA / Validación de entrada -> 400
+
+52 correctas, 0 fallidas

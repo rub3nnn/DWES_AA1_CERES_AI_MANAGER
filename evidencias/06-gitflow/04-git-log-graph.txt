@@ -1,0 +1,109 @@
+*   d429af2 (HEAD -> develop, origin/develop) Merge branch 'release/1.0.0' into develop
+|\  
+| | *   5424b26 (tag: v1.0.0, origin/main, main) Merge branch 'release/1.0.0'
+| | |\  
+| | |/  
+| |/|   
+| * | 80f0d8f (origin/release/1.0.0, release/1.0.0) chore(release): versión 1.0.0
+|/ /  
+* |   d287521 Merge branch 'feature/documentacion' into develop
+|\ \  
+| * | bdd3dc6 (origin/feature/documentacion, feature/documentacion) docs: README con propósito, funcionalidades e instrucciones de ejecución
+|/ /  
+* |   39c8add Merge branch 'feature/docker-frontend' into develop
+|\ \  
+| * | ae1cdd8 (origin/feature/docker-frontend, feature/docker-frontend) build: servicio del panel web en Docker Compose
+| * | a5171f9 build: Dockerfile del panel web con nginx
+|/ /  
+* |   dff0a3a Merge branch 'feature/imagen-docker-hub' into develop
+|\ \  
+| * | 0bcd103 (origin/feature/imagen-docker-hub, feature/imagen-docker-hub) build: usar la imagen de la API publicada en Docker Hub
+|/ /  
+* |   04d0517 Merge branch 'feature/frontend-panel-playground' into develop
+|\ \  
+| * | 2c15580 (origin/feature/frontend-panel-playground, feature/frontend-panel-playground) feat(web): playground para probar la pasarela
+| * | bf3434e feat(web): panel con estadísticas de uso
+|/ /  
+* |   7e5050b Merge branch 'feature/frontend-gestion' into develop
+|\ \  
+| * | 2d12b81 (origin/feature/frontend-gestion, feature/frontend-gestion) feat(web): gestión de usuarios y de sus claves de API
+| * | 5c37d7c feat(web): gestión de modelos de IA
+| * | c1f368a feat(web): gestión de planes
+|/ /  
+* |   aacbb47 Merge branch 'feature/frontend-base' into develop
+|\ \  
+| * | 45a1d6f (origin/feature/frontend-base, feature/frontend-base) chore: configuración de depuración en VS Code
+| * | 79b8df2 feat(web): layout, navegación y componentes comunes
+| * | d199669 feat(web): cliente HTTP y endpoints de la API
+| * | 484c057 feat(web): proyecto React con Vite y TypeScript
+|/ /  
+* |   42ff748 Merge branch 'feature/docker-api' into develop
+|\ \  
+| * | f539c42 (origin/feature/docker-api, feature/docker-api) build: servicio de la API en Docker Compose
+| * | 352539a build: Dockerfile multietapa para la API
+|/ /  
+* |   d7d4ab2 Merge branch 'feature/postman' into develop
+|\ \  
+| * | 833ed34 (origin/feature/postman, feature/postman) test: colección de Postman con tests de los endpoints
+|/ /  
+* |   24ac789 Merge branch 'feature/documentacion-api' into develop
+|\ \  
+| * | 1006408 (origin/feature/documentacion-api, feature/documentacion-api) docs(api): peticiones de ejemplo en CeresAiManager.http
+| * | dcf9ca1 docs(api): documentación OpenAPI con Scalar
+|/ /  
+* |   724f34e Merge branch 'feature/estadisticas' into develop
+|\ \  
+| * | ad0396a (origin/feature/estadisticas, feature/estadisticas) feat(estadisticas): consumo por modelo, ranking de usuarios y uso diario
+| * | 3868496 feat(estadisticas): consultas agregadas de consumo
+|/ /  
+* |   8d6cab2 Merge branch 'feature/pasarela-ia' into develop
+|\ \  
+| * | e1d6ab1 (origin/feature/pasarela-ia, feature/pasarela-ia) feat(pasarela): autenticación por clave y límite diario de tokens
+| * | b8e5b5b feat(pasarela): proveedor de IA con el SDK de Anthropic
+| * | 06e7994 feat(pasarela): DTOs compatibles con la Messages API de Anthropic
+|/ /  
+* |   d70ebe5 Merge branch 'feature/consumos' into develop
+|\ \  
+| * | 30eea45 (origin/feature/consumos, feature/consumos) feat(consumos): endpoints de consumo por usuario y por modelo
+| * | 1268651 feat(consumos): servicio de consumo y uso diario frente al límite
+| * | a560855 feat(consumos): DTOs y repositorio de registros de uso
+|/ /  
+* |   633d80e Merge branch 'feature/claves-api' into develop
+|\ \  
+| * | fd3fba2 (origin/feature/claves-api, feature/claves-api) feat(claves): endpoints para crear, consultar, revocar y borrar claves
+| * | bdde427 feat(claves): generación de claves con hash SHA-256
+| * | b7610de feat(claves): DTOs y repositorio de claves de API
+|/ /  
+* |   2d2aea7 Merge branch 'feature/usuarios' into develop
+|\ \  
+| * | 171711e (origin/feature/usuarios, feature/usuarios) feat(planes): listar los usuarios de un plan
+| * | cffd054 feat(usuarios): servicio y controlador CRUD de usuarios
+| * | 2b64478 feat(usuarios): DTOs y repositorio de usuarios
+|/ /  
+* |   25ad2ad Merge branch 'feature/modelos-ia' into develop
+|\ \  
+| * | 98123a5 (origin/feature/modelos-ia, feature/modelos-ia) feat(modelos): servicio y controlador CRUD de modelos de IA
+| * | 32e16b0 feat(modelos): DTOs y repositorio de modelos de IA
+|/ /  
+* |   c33d8aa Merge branch 'feature/planes' into develop
+|\ \  
+| * | 78d3b60 (origin/feature/planes, feature/planes) feat(planes): servicio y controlador CRUD de planes
+| * | 3c8a678 feat(planes): repositorio de planes con filtros y ordenación
+| * | 35cf5f1 feat(planes): DTOs y validaciones de planes
+|/ /  
+* |   24de8dc Merge branch 'feature/base-datos' into develop
+|\ \  
+| * | 414f1e2 (origin/feature/base-datos, feature/base-datos) feat: entidades del modelo de datos
+| * | 868a1a3 feat(db): esquema de la base de datos y datos de prueba
+| * | 5c6ee9e build: PostgreSQL con Docker Compose
+|/ /  
+* |   78df070 Merge branch 'feature/estructura-base' into develop
+|\ \  
+| |/  
+|/|   
+| * 61599ec (origin/feature/estructura-base, feature/estructura-base) feat: utilidades comunes de filtrado y ordenación
+| * 0ddaa50 feat: manejo global de errores con ProblemDetails
+| * 2d0a7b3 feat: conexión a PostgreSQL con Npgsql
+| * c3faf0a chore: crear proyecto ASP.NET Core con .NET 10
+|/  
+* 1b3d6c1 chore: commit inicial

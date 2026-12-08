@@ -1,6 +1,7 @@
 # Ceres AI Manager. Puertos en el anfitrión (usuario a29005):
 #   API          -> 9005
 #   PostgreSQL   -> 5009
+#   Panel web    -> 9006
 services:
   db:
     image: postgres:17
@@ -33,6 +34,17 @@ services:
       - ./backend/.env
     ports:
       - "9005:8080"
+    restart: unless-stopped
+
+  web:
+    # Panel web: React compilado y servido con nginx, que reenvía /api y /v1 a la API
+    build: ./frontend
+    image: ceres-web:latest
+    container_name: ceres_web
+    depends_on:
+      - api
+    ports:
+      - "9006:80"
     restart: unless-stopped
 
 volumes:
